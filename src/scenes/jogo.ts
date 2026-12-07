@@ -1,12 +1,13 @@
 // pausa (timescale) e montar a cena no onActivate aproveitados do refract
-import { Color, KeyEvent, Keys, Scene, vec } from "excalibur";
-import { ALTURA, LARGURA } from "../config";
+import { KeyEvent, Keys, Scene } from "excalibur";
 import { Estado } from "../estado";
+import { montarMapa } from "../mapa";
+import { Janela } from "../actors/janela";
 import { MenuPausa } from "../ui/pausa";
-import { texto } from "../ui/texto";
 
 // a cena principal: casa, neville, dia e noite, vampiros
 export class Jogo extends Scene {
+  janelas: Janela[] = [];
   pausa = new MenuPausa(this, () => this.despausar(), () => this.voltarProMenu());
 
   // ESC pausa e despausa
@@ -31,7 +32,7 @@ export class Jogo extends Scene {
   }
 
   montar() {
-    this.add(texto("EM CONSTRUCAO", vec(LARGURA / 2, ALTURA / 2), 8, Color.White)); // por enquanto
+    this.janelas = montarMapa(this);
   }
 
   // ---------- pausa ----------

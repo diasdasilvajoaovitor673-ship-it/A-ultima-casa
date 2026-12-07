@@ -9,3 +9,15 @@ Feito com Excalibur.js, TypeScript e Vite.
 npm install
 npm run dev
 ```
+
+## O que a gente reaproveitou do Refract
+
+O Refract foi nosso jogo anterior (tbm em Excalibur). Pra ganhar tempo pegamos umas partes dele,
+e nos arquivos tem um comentario no topo dizendo o q veio de la.
+
+- config do engine (tela 320x180 em pixel art) e o F1 pra ver as colisoes — `src/main.ts`
+- carregamento da fonte com BASE_URL (pra funcionar no github pages) — `src/resources.ts, src/ui/fonte.ts`
+- tela de carregando com barrinha — `src/ui/carregador.ts`
+- menu de pausa com ESC (congela o jogo com timescale) — `src/ui/pausa.ts, src/scenes/jogo.ts`
+- ideia dos grupos de colisao — `src/grupos.ts`
+- deploy automatico no github pages — `vite.config.ts, .github/workflows/deploy.yml`
