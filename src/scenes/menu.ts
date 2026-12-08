@@ -22,6 +22,6 @@ export class Menu extends Scene {
 
   onPreUpdate(engine: Engine) {
     const k = engine.input.keyboard;
-    if (k.wasPressed(Keys.Enter) || k.wasPressed(Keys.Space)) engine.goToScene("jogo");
+    if (k.wasPressed(Keys.Enter) || k.wasPressed(Keys.Space)) engine.goToScene("historia");
   }
 }

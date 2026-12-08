@@ -134,7 +134,7 @@ export class Jogo extends Scene {
     for (const j of this.janelas) j.tirarAlho();
 
     if (Estado.noite >= TOTAL_NOITES) {
-      this.engine.goToScene("menu"); // depois vai ter a tela de vitoria
+      this.engine.goToScene("vitoria");
       return;
     }
     Estado.noite++;

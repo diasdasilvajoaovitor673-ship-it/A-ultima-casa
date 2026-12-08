@@ -3,6 +3,9 @@
 Jogo top-down de sobrevivência inspirado no livro **Eu Sou a Lenda**, de Richard Matheson.
 Feito com Excalibur.js, TypeScript e Vite.
 
+Você é o Robert Neville, o ultimo homem vivo. De dia junta madeira, estacas e alho e prega
+tabua nas janelas. De noite os vampiros vem. Aguenta 3 noites.
+
 ## Rodar
 
 ```

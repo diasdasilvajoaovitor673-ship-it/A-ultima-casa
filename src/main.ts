@@ -2,8 +2,10 @@
 import { Color, DisplayMode, Engine } from "excalibur";
 import { Carregador } from "./ui/carregador";
 import { Menu } from "./scenes/menu";
+import { Historia } from "./scenes/historia";
 import { Jogo } from "./scenes/jogo";
 import { GameOver } from "./scenes/game-over";
+import { Vitoria } from "./scenes/vitoria";
 import { loadables } from "./resources";
 import { ALTURA, LARGURA } from "./config";
 
@@ -16,8 +18,10 @@ const game = new Engine({
   backgroundColor: Color.Black,
   scenes: {
     menu: Menu,
+    historia: Historia,
     jogo: Jogo,
     gameover: GameOver,
+    vitoria: Vitoria,
   },
 });
 
