@@ -19,7 +19,7 @@ export class Escuridao extends Actor {
       draw: (ctx) => {
         ctx.clearRect(0, 0, LARGURA, ALTURA);
         if (this.forca <= 0) return;
-        ctx.fillStyle = `rgba(5, 4, 16, ${0.78 * this.forca})`;
+        ctx.fillStyle = `rgba(10, 2, 4, ${0.8 * this.forca})`; // escuro meio avermelhado
         ctx.fillRect(0, 0, LARGURA, ALTURA);
         // "apaga" o escuro em volta do neville
         ctx.globalCompositeOperation = "destination-out";

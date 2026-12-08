@@ -1,16 +1,18 @@
 // perseguir o jogador veio dos robos do refract, a parte das janelas é nova
-import { Actor, Color, CollisionType, Engine, GraphicsGroup, Rectangle, Vector, vec } from "excalibur";
+import { Actor, Animation, AnimationStrategy, Color, CollisionType, Engine, Vector, vec } from "excalibur";
 import { Grupos } from "../grupos";
 import { Estado } from "../estado";
 import { particulas, textoFlutuante } from "../efeitos";
 import { dentroDaCasa } from "../mapa";
+import { Resources } from "../resources";
+import { animacao } from "../sprites";
 import { Janela } from "./janela";
 import { Jogador } from "./jogador";
 import { Item } from "./item";
 
 const VERMELHO = Color.fromHex("#ff3b3b");
 
-// vampiro
+// vampiro (a criatura do figma)
 // se o neville ta dentro de casa ele vai na janela mais perto e arranca as tabuas
 // se a janela abriu ele entra, e se o neville ta fora ele vai direto nele
 export class Vampiro extends Actor {
@@ -18,28 +20,32 @@ export class Vampiro extends Actor {
   morto = false;
   private recargaGolpe = 0;
   private tempoGrito = 4000;
+  private andar!: Animation;
+  private ataque: Animation | null = null;
 
   constructor(pos: Vector, public velocidade: number, private janelas: Janela[], public cortman = false) {
     super({
       name: cortman ? "cortman" : "vampiro",
       pos,
-      width: cortman ? 10 : 8,
-      height: cortman ? 12 : 10,
+      width: cortman ? 12 : 8,
+      height: cortman ? 18 : 12,
       collisionType: CollisionType.Active,
       collisionGroup: Grupos.vampiro,
-      z: 25,
+      z: 95, // fica por cima do escuro, senao nao da pra ver eles de noite
     });
     if (cortman) this.hp = 3 + Estado.noite; // o cortman aguenta mais
   }
 
   onInitialize() {
-    this.graphics.use(corpoProvisorio(this.cortman));
+    if (this.cortman) {
+      this.andar = animacao(Resources.Cortman, 24, 32, 200);
+    } else {
+      this.andar = animacao(Resources.Criatura, 16, 24, 160);
+      this.ataque = animacao(Resources.CriaturaAtaque, 16, 24, 150);
+    }
+    this.graphics.use(this.andar);
     this.graphics.opacity = 0;
-    this.actions.fade(1, 400);
-    // os olhos ficam por cima do escuro, assim da pra ver eles chegando
-    const olhos = new Actor({ pos: vec(0, this.cortman ? -4 : -3), z: 95, collisionType: CollisionType.PreventCollision });
-    olhos.graphics.use(olhosProvisorios(this.cortman ? 5 : 3));
-    this.addChild(olhos);
+    this.actions.fade(1, 400); // aparece aos poucos
   }
 
   onPreUpdate(_engine: Engine, elapsed: number) {
@@ -62,6 +68,7 @@ export class Vampiro extends Actor {
     const destino = this.pensarDestino(jogador);
     const rumo = destino.sub(this.pos);
     this.vel = rumo.size > 1 ? rumo.normalize().scale(this.velocidade) : vec(0, 0);
+    if (this.vel.x !== 0) this.andar.flipHorizontal = this.vel.x < 0; // vira pro lado q ta andando
   }
 
   // decide pra onde ir
@@ -76,16 +83,27 @@ export class Vampiro extends Actor {
       // vai ate a janela e depois entra
       return this.pos.distance(pontoFora) < 6 ? pontoDentro : pontoFora;
     }
-    if (this.pos.distance(janela.pos) < 16) {
+    if (this.pos.distance(janela.pos) < 18) {
       // ta colado na janela: arranca tabua
       if (this.recargaGolpe <= 0) {
         this.recargaGolpe = this.cortman ? 900 : 1600;
         janela.golpe();
-        if (this.scene) particulas(this.scene, janela.pos, Color.fromHex("#a8743f"), 4);
+        this.arranhar();
+        if (this.scene) particulas(this.scene, janela.pos, Color.fromHex("#7a0f1c"), 4);
       }
       return this.pos;
     }
     return pontoFora;
+  }
+
+  // animacao de ataque rapidinha e volta a andar
+  arranhar() {
+    if (!this.ataque) return;
+    this.ataque.reset();
+    this.graphics.use(this.ataque);
+    this.actions.delay(300).callMethod(() => {
+      if (!this.morto) this.graphics.use(this.andar);
+    });
   }
 
   // janela mais perto q nao tem alho (se todas tiverem alho, qualquer uma)
@@ -104,49 +122,51 @@ export class Vampiro extends Actor {
     this.tempoGrito -= elapsed;
     if (this.tempoGrito > 0 || !this.scene) return;
     this.tempoGrito = 6000;
-    textoFlutuante(this.scene, this.pos.add(vec(0, -12)), "SAI DE CASA, NEVILLE!", VERMELHO, 1400);
+    textoFlutuante(this.scene, this.pos.add(vec(0, -20)), "SAI DE CASA, NEVILLE!", VERMELHO, 1400);
   }
 
   levarDano() {
-    if (this.morto) return;
+    if (this.morto || !this.scene) return;
     this.hp--;
+    respingo(this.scene, this.pos);
     if (this.hp > 0) {
       this.actions.blink(50, 50, 3);
       return;
     }
-    // estaca no coracao: vira cinza e as vezes deixa uma estaca
-    if (this.scene && Math.random() < 0.35) this.scene.add(new Item(this.pos.clone(), "estacas"));
-    this.morrer(Color.fromHex("#6f6a73"));
+    // estaca no coracao: as vezes deixa umas estacas
+    if (Math.random() < 0.35) this.scene.add(new Item(this.pos.clone(), "estacas"));
+    this.morrer();
   }
 
   // qnd amanhece eles queimam
   queimar() {
-    this.morrer(Color.fromHex("#ff9a3b"));
+    this.morrer();
   }
 
-  morrer(cor: Color) {
+  // vira cinza (o cortman so some no sangue pq nao tem desenho de morte)
+  morrer() {
     if (this.morto) return;
     this.morto = true;
-    if (this.scene) particulas(this.scene, this.pos, cor, this.cortman ? 16 : 8);
-    this.kill();
+    this.vel = vec(0, 0);
+    this.body.collisionType = CollisionType.PreventCollision;
+    this.actions.clearActions();
+    this.graphics.opacity = 1;
+    if (this.cortman) {
+      if (this.scene) particulas(this.scene, this.pos, Color.fromHex("#c8283c"), 16);
+      this.kill();
+      return;
+    }
+    const cinza = animacao(Resources.CriaturaMorte, 16, 24, 160, AnimationStrategy.End);
+    cinza.events.on("end", () => this.kill());
+    this.graphics.use(cinza);
   }
 }
 
-function corpoProvisorio(cortman: boolean) {
-  const l = cortman ? 10 : 8;
-  return new GraphicsGroup({
-    members: [
-      { graphic: new Rectangle({ width: l, height: l - 1, color: Color.fromHex("#2e2a3a") }), offset: vec(0, 5) },
-      { graphic: new Rectangle({ width: l - 2, height: 6, color: Color.fromHex("#8d9a8a") }), offset: vec(1, 0) },
-    ],
-  });
-}
-
-function olhosProvisorios(distancia: number) {
-  return new GraphicsGroup({
-    members: [
-      { graphic: new Rectangle({ width: 1, height: 1, color: VERMELHO }), offset: vec(0, 0) },
-      { graphic: new Rectangle({ width: 1, height: 1, color: VERMELHO }), offset: vec(distancia, 0) },
-    ],
-  });
+// respingo de sangue do figma
+function respingo(cena: NonNullable<Actor["scene"]>, pos: Vector) {
+  const r = new Actor({ pos: pos.clone(), z: 96, collisionType: CollisionType.PreventCollision });
+  const anim = animacao(Resources.Acerto, 16, 16, 70, AnimationStrategy.End);
+  anim.events.on("end", () => r.kill());
+  r.graphics.use(anim);
+  cena.add(r);
 }

@@ -71,13 +71,13 @@ export class Janela extends Actor {
       this.body.group = this.quebrada() ? Grupos.janelaAberta : Grupos.janelaFechada;
     }
 
-    // desenho provisorio, depois troca pelo do figma
+    // tabuas desenhadas por cima da janela do cenario
     const deitada = this.largura > this.altura;
-    const partes = [{ graphic: new Rectangle({ width: this.largura, height: this.altura, color: Color.fromHex("#2b2230") }), offset: vec(0, 0) }];
+    const partes = [{ graphic: new Rectangle({ width: this.largura, height: this.altura, color: Color.Transparent }), offset: vec(0, 0) }];
     for (let i = 0; i < this.tabuas; i++) {
       const tabua = deitada
-        ? new Rectangle({ width: 4, height: this.altura, color: Color.fromHex("#a8743f") })
-        : new Rectangle({ width: this.largura, height: 4, color: Color.fromHex("#a8743f") });
+        ? new Rectangle({ width: 4, height: this.altura, color: Color.fromHex("#8a5a3c") })
+        : new Rectangle({ width: this.largura, height: 4, color: Color.fromHex("#8a5a3c") });
       partes.push({ graphic: tabua, offset: deitada ? vec(2 + i * 6, 0) : vec(0, 2 + i * 6) });
     }
     if (this.alho) {

@@ -1,18 +1,19 @@
 // estrutura da tela aproveitada do refract
-import { Color, Engine, Keys, Scene, vec } from "excalibur";
+import { Actor, Color, CollisionType, Engine, Keys, Scene, vec } from "excalibur";
 import { ALTURA, LARGURA } from "../config";
 import { Estado } from "../estado";
+import { Resources } from "../resources";
 import { texto } from "../ui/texto";
 
 // qnd o neville morre
 export class GameOver extends Scene {
   onActivate() {
     this.clear(); // limpa o texto da vez passada
-    this.backgroundColor = Color.fromHex("#0b0a12");
-    this.add(texto("ELES ENTRARAM", vec(LARGURA / 2, 60), 16, Color.fromHex("#c8283c")));
-    this.add(texto(`Você resistiu até a noite ${Estado.noite}`, vec(LARGURA / 2, 92), 8, Color.White));
-    this.add(texto("ENTER - TENTAR DE NOVO", vec(LARGURA / 2, ALTURA - 40), 8, Color.fromHex("#9a93a8")));
-    this.add(texto("ESC - MENU", vec(LARGURA / 2, ALTURA - 26), 8, Color.fromHex("#9a93a8")));
+    const fundo = new Actor({ pos: vec(0, 0), anchor: vec(0, 0), collisionType: CollisionType.PreventCollision });
+    fundo.graphics.use(Resources.GameOver.toSprite());
+    this.add(fundo);
+    this.add(texto(`resistiu ate a noite ${Estado.noite}`, vec(LARGURA / 2, ALTURA - 30), 8, Color.fromHex("#f1ead2")));
+    this.add(texto("ENTER - DE NOVO   ESC - MENU", vec(LARGURA / 2, ALTURA - 16), 8, Color.fromHex("#ff3b3b")));
   }
 
   onPreUpdate(engine: Engine) {

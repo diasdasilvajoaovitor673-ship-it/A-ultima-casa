@@ -1,7 +1,8 @@
-import { Actor, BoundingBox, Canvas, CollisionType, Scene, vec } from "excalibur";
+import { Actor, BoundingBox, CollisionType, Scene, vec } from "excalibur";
 import { ALTURA, LARGURA } from "./config";
 import { Borda, Parede } from "./actors/parede";
 import { Janela } from "./actors/janela";
+import { Resources } from "./resources";
 
 // parte de dentro da casa (onde o neville fica seguro)
 export const DENTRO = new BoundingBox(118, 64, 202, 116);
@@ -41,29 +42,9 @@ export function montarMapa(cena: Scene) {
   return janelas;
 }
 
-// chao provisorio (grama, caminho, estufa e o piso da casa)
+// chao: o cenario desenhado no figma (as paredes e janelas batem com as posicoes de cima)
 function chao() {
-  const desenho = new Canvas({
-    width: LARGURA,
-    height: ALTURA,
-    cache: true,
-    draw: (ctx) => {
-      ctx.fillStyle = "#1f2a1c";
-      ctx.fillRect(0, 0, LARGURA, ALTURA);
-      // umas manchinhas de grama
-      for (let i = 0; i < 260; i++) {
-        ctx.fillStyle = i % 2 ? "#283622" : "#18211a";
-        ctx.fillRect((i * 97) % LARGURA, (i * 53) % ALTURA, 2, 1);
-      }
-      ctx.fillStyle = "#3a3126"; // caminho ate a porta
-      ctx.fillRect(150, 122, 20, ALTURA - 122);
-      ctx.fillStyle = "#2c3b33"; // estufa
-      ctx.fillRect(18, 16, 52, 30);
-      ctx.fillStyle = "#3b2f2a"; // piso
-      ctx.fillRect(118, 64, 84, 52);
-    },
-  });
   const ator = new Actor({ pos: vec(0, 0), anchor: vec(0, 0), z: -100, collisionType: CollisionType.PreventCollision });
-  ator.graphics.use(desenho);
+  ator.graphics.use(Resources.Cenario.toSprite());
   return ator;
 }

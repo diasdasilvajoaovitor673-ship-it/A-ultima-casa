@@ -3,13 +3,13 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>A Última Casa</title>
-    <meta name="description" content="Jogo top-down de sobrevivência inspirado no livro Eu Sou a Lenda, de Richard Matheson." />
+    <title>Fames Noctis</title>
+    <meta name="description" content="Fames Noctis: jogo top-down de sobrevivência inspirado no livro Eu Sou a Lenda, de Richard Matheson." />
     <style>
       @font-face { font-family: "Pixel"; src: url("./fonts/PressStart2P-Regular.ttf"); }
       :root {
-        --noite: #0b0a12; --noite-2: #14121f; --linha: #2a2638;
-        --lua: #e9e4d0; --texto: #c9c3d6; --suave: #8d86a0;
+        --noite: #0a0406; --noite-2: #1a0709; --linha: #3d0609;
+        --lua: #f1ead2; --texto: #c9c3d6; --suave: #8d86a0;
         --sangue: #c8283c; --madeira: #c8955a; --ouro: #ffd76a;
       }
       * { box-sizing: border-box; }
@@ -26,8 +26,8 @@
       nav a.link:hover { color: var(--lua); }
 
       header { position: relative; overflow: hidden; padding: 72px 0 56px; border-bottom: 1px solid var(--linha);
-        background: radial-gradient(circle at 82% 18%, rgba(233,228,208,.16) 0 70px, transparent 160px), var(--noite); }
-      .lua { position: absolute; right: 9%; top: 48px; width: 86px; height: 86px; border-radius: 50%; background: var(--lua); box-shadow: 0 0 60px rgba(233,228,208,.35); }
+        background: radial-gradient(circle at 82% 18%, rgba(200,40,60,.18) 0 70px, transparent 170px), var(--noite); }
+      .lua { position: absolute; right: 9%; top: 48px; width: 86px; height: 86px; border-radius: 50%; background: var(--sangue); box-shadow: 0 0 70px rgba(200,40,60,.55); }
       header h1 { font-size: clamp(26px, 6vw, 52px); color: var(--sangue); margin: 0 0 18px; line-height: 1.25; text-shadow: 3px 3px 0 #3b0b14; }
       header p.chamada { font-size: 20px; color: var(--lua); max-width: 560px; margin: 0 0 8px; }
       header p.credito { color: var(--suave); margin: 0 0 30px; }
@@ -74,7 +74,7 @@
   <body>
     <nav>
       <div class="largura">
-        <a class="marca pixel" href="#topo">A ULTIMA CASA</a>
+        <a class="marca pixel" href="#topo">FAMES NOCTIS</a>
         <a class="link" href="#jogo">O jogo</a>
         <a class="link" href="#controles">Como jogar</a>
         <a class="link" href="#livro">O livro</a>
@@ -86,8 +86,8 @@
     <header id="topo">
       <div class="lua"></div>
       <div class="largura">
-        <h1 class="pixel">A ULTIMA<br />CASA</h1>
-        <p class="chamada">Você é o último homem vivo. De dia, prepare a casa. À noite, sobreviva.</p>
+        <h1 class="pixel">FAMES<br />NOCTIS</h1>
+        <p class="chamada"><i>Fames noctis</i>, a fome da noite. Você é o último homem vivo: de dia prepara a casa, à noite sobrevive.</p>
         <p class="credito">Jogo top-down de sobrevivência inspirado em <i>Eu Sou a Lenda</i>, de Richard Matheson.</p>
         <a class="botao" href="./jogar.html">JOGAR AGORA</a>
         <a class="botao secundario" href="#controles">COMO JOGAR</a>
@@ -101,7 +101,7 @@
         <div class="cards">
           <div class="card dia">
             <h3>DE DIA</h3>
-            <p>Os vampiros dormem. Saia de casa e junte madeira, estacas e alho pelo quintal antes que o sol se ponha.</p>
+            <p>As criaturas dormem. Saia de casa e junte madeira, estacas e alho pelo quintal antes que o sol se ponha.</p>
           </div>
           <div class="card">
             <h3>A CASA</h3>
@@ -109,7 +109,7 @@
           </div>
           <div class="card noite">
             <h3>DE NOITE</h3>
-            <p>Eles chegam de todos os lados para arrancar as tábuas. Atire estacas e aguente até amanhecer. Sobreviva a 3 noites.</p>
+            <p>As criaturas chegam de todos os lados para arrancar as tábuas. Atire estacas e aguente até amanhecer. Sobreviva a 3 noites.</p>
           </div>
         </div>
       </div>
@@ -144,7 +144,7 @@
       <div class="largura">
         <h2>IMAGENS</h2>
         <div class="galeria">
-          <figure><img src="./site/historia.png" alt="Tela de história" /><figcaption>A história antes da primeira noite</figcaption></figure>
+          <figure><img src="./site/titulo.png" alt="Tela inicial" /><figcaption>Tela inicial</figcaption></figure>
           <figure><img src="./site/dia.png" alt="Dia no quintal" /><figcaption>De dia: recursos espalhados pelo quintal</figcaption></figure>
           <figure><img src="./site/noite.png" alt="Noite com vampiros" /><figcaption>De noite: só a luz em volta de Neville</figcaption></figure>
         </div>
@@ -157,7 +157,7 @@
         <div class="ficha">
           <div><b>FEITO POR</b>João Vitor<br />Sistemas de Informação, UEA (EST)</div>
           <div><b>TECNOLOGIA</b>Excalibur.js, TypeScript e Vite</div>
-          <div><b>ARTE</b>Desenhada no Figma pela equipe</div>
+          <div><b>ARTE</b>Pixel art feita no Figma</div>
           <div><b>CÓDIGO</b><a id="repo" href="#">Repositório no GitHub</a><br /><a id="cronograma" href="#">Cronograma (GitHub Projects)</a></div>
         </div>
       </div>

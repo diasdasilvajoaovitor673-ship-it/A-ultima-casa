@@ -1,8 +1,10 @@
 // movimento com WASD, tiro em 8 direcoes e o pisca de invencivel aproveitados do refract
-import { Actor, Color, CollisionType, Engine, GraphicsGroup, Keys, Rectangle, Vector, vec } from "excalibur";
+import { Actor, Animation, AnimationStrategy, CollisionType, Engine, Keys, Vector, vec } from "excalibur";
 import { Grupos } from "../grupos";
 import { Estado } from "../estado";
 import { Estaca } from "./estaca";
+import { Resources } from "../resources";
+import { animacao } from "../sprites";
 
 // o Robert Neville
 export class Jogador extends Actor {
@@ -13,6 +15,11 @@ export class Jogador extends Actor {
   aoMorrer = () => {};
   private recarga = 0;
   private invencivel = 0;
+  // animacoes do figma (criadas no onInitialize pq as imagens ja carregaram)
+  private baixo!: Animation;
+  private cima!: Animation;
+  private direita!: Animation;
+  private esquerda!: Animation;
 
   constructor(pos: Vector) {
     super({
@@ -27,7 +34,27 @@ export class Jogador extends Actor {
   }
 
   onInitialize() {
-    this.graphics.use(bonecoProvisorio());
+    this.baixo = animacao(Resources.Neville, 16, 16, 140);
+    this.cima = animacao(Resources.NevilleCostas, 16, 16, 140);
+    this.direita = animacao(Resources.NevilleLado, 16, 16, 140);
+    this.esquerda = animacao(Resources.NevilleLado, 16, 16, 140);
+    this.esquerda.flipHorizontal = true; // nao tem desenho pra esquerda, so espelha
+    this.graphics.use(this.baixo);
+    this.baixo.pause();
+  }
+
+  // escolhe a animacao pela direcao (na diagonal vale o lado mais forte)
+  trocarAnimacao(mov: Vector) {
+    const atual = this.graphics.current as Animation;
+    if (mov.size === 0) {
+      atual.pause(); // parado fica no quadro atual
+      return;
+    }
+    let anim = this.baixo;
+    if (Math.abs(mov.x) > Math.abs(mov.y)) anim = mov.x > 0 ? this.direita : this.esquerda;
+    else if (mov.y < 0) anim = this.cima;
+    if (anim !== atual) this.graphics.use(anim);
+    anim.play();
   }
 
   onPreUpdate(engine: Engine, elapsed: number) {
@@ -51,6 +78,7 @@ export class Jogador extends Actor {
     } else {
       this.vel = vec(0, 0);
     }
+    this.trocarAnimacao(mov);
 
     // atirar estaca com as setas (ou espaço pra frente)
     const mira = vec(0, 0);
@@ -91,17 +119,8 @@ export class Jogador extends Actor {
     this.body.collisionType = CollisionType.PreventCollision;
     this.actions.clearActions();
     this.graphics.visible = true;
-    this.actions.rotateTo(Math.PI / 2, 4).fade(0.3, 600).callMethod(() => this.aoMorrer());
+    const morte = animacao(Resources.NevilleMorte, 16, 16, 180, AnimationStrategy.Freeze);
+    this.graphics.use(morte);
+    this.actions.delay(1500).callMethod(() => this.aoMorrer()); // espera a animacao de morte
   }
-}
-
-// boneco feito de quadradinho, so ate o sprite ficar pronto
-function bonecoProvisorio() {
-  return new GraphicsGroup({
-    members: [
-      { graphic: new Rectangle({ width: 8, height: 7, color: Color.fromHex("#6b5a44") }), offset: vec(0, 5) },
-      { graphic: new Rectangle({ width: 6, height: 5, color: Color.fromHex("#e0b48a") }), offset: vec(1, 0) },
-      { graphic: new Rectangle({ width: 6, height: 2, color: Color.fromHex("#3a2a1e") }), offset: vec(1, 0) },
-    ],
-  });
 }

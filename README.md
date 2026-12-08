@@ -1,7 +1,9 @@
-# A Última Casa
+# Fames Noctis
 
 Jogo top-down de sobrevivência inspirado no livro **Eu Sou a Lenda**, de Richard Matheson.
 Feito com Excalibur.js, TypeScript e Vite.
+
+*Fames noctis* = fome da noite, em latim.
 
 Você é o Robert Neville, o ultimo homem vivo. De dia junta madeira, estacas e alho e prega
 tabua nas janelas. De noite os vampiros vem. Aguenta 3 noites.
@@ -38,6 +40,11 @@ e nos arquivos tem um comentario no topo dizendo o q veio de la.
 - a bala do refract virou a estaca — `src/actors/estaca.ts`
 - cortina preta na entrada da cena — `src/efeitos.ts`
 - os robos q perseguiam o jogador viraram os vampiros (a parte das janelas é nova) — `src/actors/vampiro.ts`
+
+## Arte
+
+Toda a arte (telas, cenario, neville, criaturas, itens e hud) foi feita em pixel art no Figma
+e fica em `src/assets`.
 
 ## Onde fica cada coisa
 

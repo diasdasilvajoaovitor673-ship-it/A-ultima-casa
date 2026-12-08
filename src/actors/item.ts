@@ -1,13 +1,18 @@
-import { Actor, Collider, Color, CollisionType, GraphicsGroup, Rectangle, Vector, vec } from "excalibur";
+import { Actor, Collider, Color, CollisionType, Vector, vec } from "excalibur";
 import { Grupos } from "../grupos";
 import { Estado } from "../estado";
 import { textoFlutuante } from "../efeitos";
 import { Jogador } from "./jogador";
+import { Resources } from "../resources";
+import { quadro } from "../sprites";
 
 export type TipoItem = "madeira" | "estacas" | "estaca" | "alho";
 
 const MARROM = Color.fromHex("#c8955a");
 const BRANCO = Color.fromHex("#f1ead2");
+
+// posicao de cada item na folha itens.png
+const QUADRO: Record<TipoItem, number> = { madeira: 0, estacas: 1, estaca: 2, alho: 3 };
 
 // coisa no chao q o neville pega encostando
 export class Item extends Actor {
@@ -26,7 +31,7 @@ export class Item extends Actor {
   }
 
   onInitialize() {
-    this.graphics.use(desenhoProvisorio(this.tipo));
+    this.graphics.use(quadro(Resources.Itens, 16, 16, QUADRO[this.tipo]));
     // fica pulsando pra chamar atencao
     this.actions.repeatForever((a) => a.scaleTo(vec(1.15, 1.15), vec(0.6, 0.6)).scaleTo(vec(1, 1), vec(0.6, 0.6)));
   }
@@ -52,27 +57,4 @@ export class Item extends Actor {
     textoFlutuante(this.scene, this.pos.add(vec(0, -8)), texto, this.tipo === "alho" ? BRANCO : MARROM);
     this.kill();
   }
-}
-
-function desenhoProvisorio(tipo: TipoItem) {
-  if (tipo === "alho") {
-    return new GraphicsGroup({
-      members: [
-        { graphic: new Rectangle({ width: 7, height: 6, color: BRANCO }), offset: vec(0, 2) },
-        { graphic: new Rectangle({ width: 3, height: 3, color: Color.fromHex("#8fae6a") }), offset: vec(2, 0) },
-      ],
-    });
-  }
-  if (tipo === "estaca") {
-    return new GraphicsGroup({ members: [{ graphic: new Rectangle({ width: 2, height: 8, color: MARROM }), offset: vec(0, 0) }] });
-  }
-  if (tipo === "estacas") {
-    return new GraphicsGroup({
-      members: [0, 3, 6].map((x) => ({ graphic: new Rectangle({ width: 2, height: 9, color: MARROM }), offset: vec(x, 0) })),
-    });
-  }
-  // madeira
-  return new GraphicsGroup({
-    members: [0, 4].map((y) => ({ graphic: new Rectangle({ width: 11, height: 3, color: Color.fromHex("#a8743f") }), offset: vec(0, y) })),
-  });
 }

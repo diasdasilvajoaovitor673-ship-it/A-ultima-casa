@@ -1,7 +1,7 @@
-import { Actor, Color, CollisionType, vec } from "excalibur";
+import { Actor, CollisionType, vec } from "excalibur";
 import { Grupos } from "../grupos";
 
-// parede da casa. x e y sao o canto de cima na esquerda
+// parede da casa (invisivel, o desenho ta no cenario do figma). x e y sao o canto de cima na esquerda
 export class Parede extends Actor {
   constructor(x: number, y: number, largura: number, altura: number) {
     super({
@@ -10,7 +10,6 @@ export class Parede extends Actor {
       anchor: vec(0, 0),
       width: largura,
       height: altura,
-      color: Color.fromHex("#4a4252"),
       collisionType: CollisionType.Fixed,
       collisionGroup: Grupos.parede,
       z: 5,

@@ -1,5 +1,6 @@
-import { Color, Engine, Keys, Scene, vec } from "excalibur";
-import { ALTURA, LARGURA, TOTAL_NOITES } from "../config";
+import { Actor, Color, CollisionType, Engine, Keys, Scene, vec } from "excalibur";
+import { ALTURA, LARGURA } from "../config";
+import { Resources } from "../resources";
 import { texto } from "../ui/texto";
 
 // final: sobreviveu as noites
@@ -7,17 +8,13 @@ import { texto } from "../ui/texto";
 export class Vitoria extends Scene {
   onActivate() {
     this.clear();
-    this.backgroundColor = Color.fromHex("#120a0e");
-    this.add(texto(`VOCE SOBREVIVEU ${TOTAL_NOITES} NOITES`, vec(LARGURA / 2, 40), 8, Color.fromHex("#ffd76a")));
-    this.add(texto("Mas para os que ficaram lá fora,", vec(LARGURA / 2, 70), 8, Color.fromHex("#9a93a8")));
-    this.add(texto("o monstro agora é você.", vec(LARGURA / 2, 82), 8, Color.fromHex("#9a93a8")));
-
-    const titulo = texto("EU SOU A LENDA", vec(LARGURA / 2, 114), 16, Color.fromHex("#c8283c"));
-    titulo.graphics.opacity = 0;
-    titulo.actions.delay(1200).fade(1, 1500); // aparece devagar
-    this.add(titulo);
-
-    this.add(texto("ENTER - MENU", vec(LARGURA / 2, ALTURA - 20), 8, Color.fromHex("#9a93a8")));
+    const fundo = new Actor({ pos: vec(0, 0), anchor: vec(0, 0), collisionType: CollisionType.PreventCollision });
+    fundo.graphics.use(Resources.Final.toSprite());
+    fundo.graphics.opacity = 0;
+    fundo.actions.fade(1, 1500); // aparece devagar
+    this.add(fundo);
+    this.add(texto("pros outros, o monstro agora é voce", vec(LARGURA / 2, 52), 8, Color.fromHex("#f1ead2")));
+    this.add(texto("ENTER - MENU", vec(LARGURA / 2, ALTURA - 8), 8, Color.fromHex("#f1ead2")));
   }
 
   onPreUpdate(engine: Engine) {

@@ -22,12 +22,12 @@ const CONTROLES = ["WASD andar   SETAS atirar estaca", "E pregar tábua/alho   E
 export class Historia extends Scene {
   onActivate() {
     this.clear();
-    this.backgroundColor = Color.fromHex("#0b0a12");
+    this.backgroundColor = Color.fromHex("#0a0406");
 
     // as linhas vao aparecendo uma por uma
     LINHAS.forEach((linha, i) => {
       if (!linha) return;
-      const cor = i === 0 ? Color.fromHex("#ffd76a") : Color.fromHex("#e9e4d0");
+      const cor = i === 0 ? Color.fromHex("#ff3b3b") : Color.fromHex("#f1ead2");
       const t = texto(linha, vec(LARGURA / 2, 14 + i * 11), 8, cor);
       t.graphics.opacity = 0;
       t.actions.delay(i * 180).fade(1, 300);
