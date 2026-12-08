@@ -6,6 +6,7 @@ import { montarMapa, dentroDaCasa } from "../mapa";
 import { Jogador } from "../actors/jogador";
 import { Janela, MAX_TABUAS } from "../actors/janela";
 import { Item, TipoItem } from "../actors/item";
+import { Vampiro } from "../actors/vampiro";
 import { Hud } from "../ui/hud";
 import { Escuridao } from "../ui/escuridao";
 import { MenuPausa } from "../ui/pausa";
@@ -24,6 +25,10 @@ export class Jogo extends Scene {
   fase: "dia" | "noite" = "dia";
   tempoRestante = DIA_MS;
   avisouPorDoSol = false;
+
+  // vampiros
+  tempoProximoVampiro = 0;
+  cortmanApareceu = false;
 
   avisoNaTela: Actor | null = null;
 
@@ -94,6 +99,7 @@ export class Jogo extends Scene {
       }
       if (this.tempoRestante <= 0) this.anoitecer();
     } else {
+      this.chegarVampiros(elapsed);
       if (this.tempoRestante <= 0) this.amanhecer();
     }
   }
@@ -108,6 +114,8 @@ export class Jogo extends Scene {
   anoitecer() {
     this.fase = "noite";
     this.tempoRestante = NOITE_MS;
+    this.tempoProximoVampiro = 1500;
+    this.cortmanApareceu = false;
     this.escuridao.alvo = 1;
     this.aviso(`NOITE ${Estado.noite}`, Color.fromHex("#c8283c"));
     if (!dentroDaCasa(this.jogador.pos)) {
@@ -121,7 +129,8 @@ export class Jogo extends Scene {
     this.avisouPorDoSol = false;
     this.escuridao.alvo = 0;
 
-    // sol nasceu: o alho seca
+    // sol nasceu: os vampiros queimam e o alho seca
+    for (const a of [...this.actors]) if (a instanceof Vampiro) a.queimar();
     for (const j of this.janelas) j.tirarAlho();
 
     if (Estado.noite >= TOTAL_NOITES) {
@@ -175,6 +184,36 @@ export class Jogo extends Scene {
     if (j.tabuas < MAX_TABUAS) return Estado.tabuas > 0 ? "E - PREGAR TABUA" : "SEM TABUAS";
     if (!j.alho && Estado.alho > 0) return "E - PENDURAR ALHO";
     return "";
+  }
+
+  // ---------- coisas da noite ----------
+
+  // cada noite vem mais vampiro e mais rapido
+  chegarVampiros(elapsed: number) {
+    const passou = NOITE_MS - this.tempoRestante;
+    const total = 6 + 4 * Estado.noite;
+    this.tempoProximoVampiro -= elapsed;
+
+    // para de nascer vampiro no finalzinho da noite
+    if (this.tempoProximoVampiro <= 0 && passou < NOITE_MS * 0.85) {
+      this.tempoProximoVampiro = (NOITE_MS * 0.8) / total;
+      this.add(new Vampiro(this.lugarNaBorda(), 20 + 4 * Estado.noite, this.janelas));
+    }
+    // o cortman aparece uma vez por noite
+    if (!this.cortmanApareceu && passou > 25_000) {
+      this.cortmanApareceu = true;
+      this.add(new Vampiro(this.lugarNaBorda(), 16 + 3 * Estado.noite, this.janelas, true));
+    }
+  }
+
+  // um ponto qualquer logo fora da tela
+  lugarNaBorda() {
+    const lado = Math.floor(Math.random() * 4);
+    const t = Math.random();
+    if (lado === 0) return vec(t * LARGURA, -6);
+    if (lado === 1) return vec(t * LARGURA, ALTURA + 6);
+    if (lado === 2) return vec(-6, t * ALTURA);
+    return vec(LARGURA + 6, t * ALTURA);
   }
 
   // ---------- avisos e pausa ----------

@@ -1,14 +1,15 @@
 // baseado na bala do refract
-import { Actor, Color, CollisionType, Rectangle, Vector, vec } from "excalibur";
+import { Actor, Collider, Color, CollisionType, Rectangle, Vector, vec } from "excalibur";
 import { Grupos } from "../grupos";
 import { ALTURA, LARGURA } from "../config";
 import { particulas } from "../efeitos";
+import { Vampiro } from "./vampiro";
 import { Item } from "./item";
 
 const COR = Color.fromHex("#c8955a");
 
 // estaca jogada pelo neville
-// se errar cai no chao e da pra pegar de volta
+// se acertar o vampiro some, se errar cai no chao e da pra pegar de volta
 export class Estaca extends Actor {
   private acabou = false;
 
@@ -30,11 +31,18 @@ export class Estaca extends Actor {
     this.actions.delay(900).callMethod(() => this.cair()); // alcance maximo
   }
 
-  onCollisionStart() {
+  onCollisionStart(_eu: Collider, outro: Collider) {
     if (this.acabou) return;
-    // bateu na parede: volta um pouquinho pra nao cair dentro dela
-    this.pos = this.pos.sub(this.vel.normalize().scale(6));
-    this.cair();
+    const alvo = outro.owner;
+    if (alvo instanceof Vampiro) {
+      alvo.levarDano();
+      this.acabou = true;
+      this.kill();
+    } else {
+      // bateu na parede: volta um pouquinho pra nao cair dentro dela
+      this.pos = this.pos.sub(this.vel.normalize().scale(6));
+      this.cair();
+    }
   }
 
   cair() {

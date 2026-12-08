@@ -24,3 +24,4 @@ e nos arquivos tem um comentario no topo dizendo o q veio de la.
 - movimento com WASD, tiro em 8 direcoes e o pisca qnd leva dano — `src/actors/jogador.ts`
 - a bala do refract virou a estaca — `src/actors/estaca.ts`
 - cortina preta na entrada da cena — `src/efeitos.ts`
+- os robos q perseguiam o jogador viraram os vampiros (a parte das janelas é nova) — `src/actors/vampiro.ts`
