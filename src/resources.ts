@@ -16,6 +16,8 @@ import cortmanUrl from "./assets/cortman.png";
 import itensUrl from "./assets/itens.png";
 import acertoUrl from "./assets/acerto.png";
 import hudUrl from "./assets/hud.png";
+import morcegoUrl from "./assets/morcego.png";
+import velaUrl from "./assets/vela.png";
 
 // BASE_URL muda qnd ta no github pages
 export const FontArcade = new FontSource(
@@ -45,6 +47,9 @@ export const Resources = {
   Acerto: new ImageSource(acertoUrl), // sangue qnd a estaca acerta
   // hud 8x8: coracao, coracao vazio, estaca, tabua, alho
   Hud: new ImageSource(hudUrl),
+  // enfeites do mapa
+  Morcego: new ImageSource(morcegoUrl), // 4 quadros de 16x16
+  Vela: new ImageSource(velaUrl), // 4 quadros de 8x8
 };
 
 export const loadables = Object.values(Resources);

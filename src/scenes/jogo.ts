@@ -9,6 +9,7 @@ import { Item, TipoItem } from "../actors/item";
 import { Vampiro } from "../actors/vampiro";
 import { Hud } from "../ui/hud";
 import { Escuridao } from "../ui/escuridao";
+import { Ambiente, vela } from "../ui/ambiente";
 import { MenuPausa } from "../ui/pausa";
 import { cortina, textoFlutuante } from "../efeitos";
 import { texto } from "../ui/texto";
@@ -19,6 +20,7 @@ export class Jogo extends Scene {
   janelas: Janela[] = [];
   hud!: Hud;
   escuridao!: Escuridao;
+  ambiente!: Ambiente;
   pausa = new MenuPausa(this, () => this.despausar(), () => this.voltarProMenu());
 
   // relogio
@@ -63,6 +65,12 @@ export class Jogo extends Scene {
 
     this.escuridao = new Escuridao();
     this.add(this.escuridao);
+    this.ambiente = new Ambiente();
+    this.add(this.ambiente);
+    // duas velas dentro de casa, nos cantos
+    this.add(vela(124, 70));
+    this.add(vela(196, 70));
+    this.escuridao.velas = [vec(124, 70), vec(196, 70)];
     this.hud = new Hud();
     this.add(this.hud);
 
@@ -117,6 +125,7 @@ export class Jogo extends Scene {
     this.tempoProximoVampiro = 1500;
     this.cortmanApareceu = false;
     this.escuridao.alvo = 1;
+    this.ambiente.noite = true;
     this.aviso(`NOITE ${Estado.noite}`, Color.fromHex("#c8283c"));
     if (!dentroDaCasa(this.jogador.pos)) {
       textoFlutuante(this, this.jogador.pos.add(vec(0, -10)), "VOLTE PRA CASA!", Color.fromHex("#c8283c"), 1500);
@@ -128,6 +137,7 @@ export class Jogo extends Scene {
     this.tempoRestante = DIA_MS;
     this.avisouPorDoSol = false;
     this.escuridao.alvo = 0;
+    this.ambiente.noite = false;
 
     // sol nasceu: os vampiros queimam e o alho seca
     for (const a of [...this.actors]) if (a instanceof Vampiro) a.queimar();
