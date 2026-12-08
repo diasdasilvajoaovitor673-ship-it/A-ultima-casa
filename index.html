@@ -4,11 +4,177 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>A Última Casa</title>
+    <meta name="description" content="Jogo top-down de sobrevivência inspirado no livro Eu Sou a Lenda, de Richard Matheson." />
     <style>
-      html, body { margin: 0; height: 100%; background: #000; overflow: hidden; }
+      @font-face { font-family: "Pixel"; src: url("./fonts/PressStart2P-Regular.ttf"); }
+      :root {
+        --noite: #0b0a12; --noite-2: #14121f; --linha: #2a2638;
+        --lua: #e9e4d0; --texto: #c9c3d6; --suave: #8d86a0;
+        --sangue: #c8283c; --madeira: #c8955a; --ouro: #ffd76a;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; background: var(--noite); color: var(--texto); font: 17px/1.65 Georgia, "Times New Roman", serif; }
+      a { color: var(--ouro); }
+      .pixel { font-family: "Pixel", monospace; letter-spacing: .04em; }
+      .largura { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+
+      nav { position: sticky; top: 0; z-index: 5; background: rgba(11,10,18,.92); border-bottom: 1px solid var(--linha); backdrop-filter: blur(4px); }
+      nav .largura { display: flex; gap: 22px; align-items: center; height: 56px; overflow-x: auto; white-space: nowrap; }
+      nav .marca { font-size: 11px; color: var(--sangue); text-decoration: none; margin-right: auto; }
+      nav a.link { color: var(--suave); text-decoration: none; font-size: 15px; }
+      nav a.link:hover { color: var(--lua); }
+
+      header { position: relative; overflow: hidden; padding: 72px 0 56px; border-bottom: 1px solid var(--linha);
+        background: radial-gradient(circle at 82% 18%, rgba(233,228,208,.16) 0 70px, transparent 160px), var(--noite); }
+      .lua { position: absolute; right: 9%; top: 48px; width: 86px; height: 86px; border-radius: 50%; background: var(--lua); box-shadow: 0 0 60px rgba(233,228,208,.35); }
+      header h1 { font-size: clamp(26px, 6vw, 52px); color: var(--sangue); margin: 0 0 18px; line-height: 1.25; text-shadow: 3px 3px 0 #3b0b14; }
+      header p.chamada { font-size: 20px; color: var(--lua); max-width: 560px; margin: 0 0 8px; }
+      header p.credito { color: var(--suave); margin: 0 0 30px; }
+      .botao { display: inline-block; font-family: "Pixel", monospace; font-size: 13px; padding: 16px 26px; background: var(--sangue); color: #fff; text-decoration: none; border: 0; box-shadow: 4px 4px 0 #3b0b14; }
+      .botao:hover { transform: translate(-1px,-1px); box-shadow: 5px 5px 0 #3b0b14; }
+      .botao.secundario { background: transparent; color: var(--lua); box-shadow: inset 0 0 0 2px var(--linha); margin-left: 10px; }
+      .tela { display: block; width: 100%; image-rendering: pixelated; border: 2px solid var(--linha); margin-top: 44px; }
+
+      section { padding: 64px 0; border-bottom: 1px solid var(--linha); }
+      section h2 { font-family: "Pixel", monospace; font-size: 16px; color: var(--ouro); margin: 0 0 26px; }
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+      .card { background: var(--noite-2); border: 1px solid var(--linha); padding: 22px; }
+      .card h3 { font-family: "Pixel", monospace; font-size: 11px; margin: 0 0 12px; color: var(--lua); }
+      .card p { margin: 0; }
+      .dia h3 { color: var(--ouro); } .noite h3 { color: var(--sangue); }
+
+      table { width: 100%; border-collapse: collapse; }
+      td { padding: 12px 8px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+      td:first-child { width: 220px; }
+      kbd { font-family: "Pixel", monospace; font-size: 10px; display: inline-block; padding: 6px 8px; margin: 0 4px 4px 0; background: var(--noite-2); color: var(--lua); border: 1px solid var(--linha); box-shadow: 0 2px 0 var(--linha); }
+
+      .livro { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
+      blockquote { margin: 0; padding: 22px; background: var(--noite-2); border-left: 4px solid var(--sangue); color: var(--lua); font-size: 19px; font-style: italic; }
+      blockquote span { display: block; font-style: normal; font-size: 14px; color: var(--suave); margin-top: 10px; }
+
+      .galeria { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+      .galeria figure { margin: 0; }
+      .galeria img { width: 100%; image-rendering: pixelated; border: 1px solid var(--linha); display: block; }
+      .galeria figcaption { font-size: 14px; color: var(--suave); margin-top: 6px; }
+
+      .ficha { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+      .ficha div { border-top: 2px solid var(--sangue); padding-top: 12px; }
+      .ficha b { display: block; font-family: "Pixel", monospace; font-size: 10px; color: var(--suave); margin-bottom: 8px; font-weight: normal; }
+      footer { padding: 34px 0 50px; color: var(--suave); font-size: 14px; }
+
+      @media (max-width: 720px) {
+        .livro { grid-template-columns: 1fr; }
+        td:first-child { width: auto; }
+        .lua { width: 56px; height: 56px; top: 28px; }
+        .botao.secundario { margin: 12px 0 0; }
+      }
     </style>
   </head>
   <body>
-    <script type="module" src="/src/main.ts"></script>
+    <nav>
+      <div class="largura">
+        <a class="marca pixel" href="#topo">A ULTIMA CASA</a>
+        <a class="link" href="#jogo">O jogo</a>
+        <a class="link" href="#controles">Como jogar</a>
+        <a class="link" href="#livro">O livro</a>
+        <a class="link" href="#galeria">Imagens</a>
+        <a class="link" href="#projeto">Projeto</a>
+      </div>
+    </nav>
+
+    <header id="topo">
+      <div class="lua"></div>
+      <div class="largura">
+        <h1 class="pixel">A ULTIMA<br />CASA</h1>
+        <p class="chamada">Você é o último homem vivo. De dia, prepare a casa. À noite, sobreviva.</p>
+        <p class="credito">Jogo top-down de sobrevivência inspirado em <i>Eu Sou a Lenda</i>, de Richard Matheson.</p>
+        <a class="botao" href="./jogar.html">JOGAR AGORA</a>
+        <a class="botao secundario" href="#controles">COMO JOGAR</a>
+        <img class="tela" src="./site/noite.png" alt="Noite no jogo: vampiros cercam a casa de Neville" />
+      </div>
+    </header>
+
+    <section id="jogo">
+      <div class="largura">
+        <h2>O JOGO</h2>
+        <div class="cards">
+          <div class="card dia">
+            <h3>DE DIA</h3>
+            <p>Os vampiros dormem. Saia de casa e junte madeira, estacas e alho pelo quintal antes que o sol se ponha.</p>
+          </div>
+          <div class="card">
+            <h3>A CASA</h3>
+            <p>Pregue tábuas nas janelas e na porta. Pendure alho em uma janela e eles vão procurar outra entrada.</p>
+          </div>
+          <div class="card noite">
+            <h3>DE NOITE</h3>
+            <p>Eles chegam de todos os lados para arrancar as tábuas. Atire estacas e aguente até amanhecer. Sobreviva a 3 noites.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="controles">
+      <div class="largura">
+        <h2>COMO JOGAR</h2>
+        <table>
+          <tr><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></td><td>Andar</td></tr>
+          <tr><td><kbd>&larr;</kbd><kbd>&uarr;</kbd><kbd>&darr;</kbd><kbd>&rarr;</kbd></td><td>Atirar estaca (8 direções). Estacas que erram caem no chão e podem ser pegas de volta.</td></tr>
+          <tr><td><kbd>ESPAÇO</kbd></td><td>Atirar para onde está andando</td></tr>
+          <tr><td><kbd>E</kbd></td><td>Perto de uma janela: pregar tábua ou pendurar alho</td></tr>
+          <tr><td><kbd>N</kbd></td><td>Pular o resto do dia</td></tr>
+          <tr><td><kbd>ESC</kbd></td><td>Pausar</td></tr>
+        </table>
+      </div>
+    </section>
+
+    <section id="livro">
+      <div class="largura livro">
+        <div>
+          <h2>O LIVRO</h2>
+          <p><i>Eu Sou a Lenda</i> (1954), de Richard Matheson, acompanha Robert Neville, o último sobrevivente de uma praga que transformou a humanidade em vampiros. Durante o dia ele conserta a casa, planta alho e caça; à noite, se tranca e resiste aos ataques.</p>
+          <p>O jogo adapta essa rotina: o ciclo de dia e noite, as tábuas nas janelas, o alho, as estacas e o vizinho Ben Cortman, que aparece toda noite chamando Neville para fora.</p>
+        </div>
+        <blockquote>“Sai de casa, Neville!”<span>Ben Cortman, toda noite</span></blockquote>
+      </div>
+    </section>
+
+    <section id="galeria">
+      <div class="largura">
+        <h2>IMAGENS</h2>
+        <div class="galeria">
+          <figure><img src="./site/historia.png" alt="Tela de história" /><figcaption>A história antes da primeira noite</figcaption></figure>
+          <figure><img src="./site/dia.png" alt="Dia no quintal" /><figcaption>De dia: recursos espalhados pelo quintal</figcaption></figure>
+          <figure><img src="./site/noite.png" alt="Noite com vampiros" /><figcaption>De noite: só a luz em volta de Neville</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="projeto">
+      <div class="largura">
+        <h2>PROJETO</h2>
+        <div class="ficha">
+          <div><b>FEITO POR</b>João Vitor<br />Sistemas de Informação, UEA (EST)</div>
+          <div><b>TECNOLOGIA</b>Excalibur.js, TypeScript e Vite</div>
+          <div><b>ARTE</b>Desenhada no Figma pela equipe</div>
+          <div><b>CÓDIGO</b><a id="repo" href="#">Repositório no GitHub</a><br /><a id="cronograma" href="#">Cronograma (GitHub Projects)</a></div>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div class="largura">Trabalho acadêmico sem fins comerciais. <i>Eu Sou a Lenda</i> é obra de Richard Matheson.</div>
+    </footer>
+
+    <script>
+      // Link do repositório a partir do endereço do GitHub Pages (usuario.github.io/repositorio)
+      const usuario = location.hostname.endsWith("github.io") ? location.hostname.split(".")[0] : null;
+      const repo = location.pathname.split("/").filter(Boolean)[0];
+      if (usuario && repo) {
+        document.getElementById("repo").href = `https://github.com/${usuario}/${repo}`;
+        document.getElementById("cronograma").href = `https://github.com/${usuario}/${repo}/projects`;
+      }
+    </script>
   </body>
 </html>

@@ -6,6 +6,16 @@ Feito com Excalibur.js, TypeScript e Vite.
 Você é o Robert Neville, o ultimo homem vivo. De dia junta madeira, estacas e alho e prega
 tabua nas janelas. De noite os vampiros vem. Aguenta 3 noites.
 
+## Controles
+
+| Tecla | O que faz |
+|---|---|
+| WASD | andar |
+| Setas / Espaço | atirar estaca |
+| E | pregar tabua ou pendurar alho (perto da janela) |
+| N | pular o resto do dia |
+| Esc | pausar |
+
 ## Rodar
 
 ```
@@ -28,3 +38,11 @@ e nos arquivos tem um comentario no topo dizendo o q veio de la.
 - a bala do refract virou a estaca — `src/actors/estaca.ts`
 - cortina preta na entrada da cena — `src/efeitos.ts`
 - os robos q perseguiam o jogador viraram os vampiros (a parte das janelas é nova) — `src/actors/vampiro.ts`
+
+## Onde fica cada coisa
+
+- `index.html` é o site do jogo e `jogar.html` é o jogo
+- `src/scenes`: as telas (menu, historia, jogo, game over, vitoria)
+- `src/actors`: jogador, vampiro, estaca, janela, parede, item
+- `src/ui`: hud, escuro da noite, pausa, textos
+- `src/mapa.ts`: a casa e o quintal
