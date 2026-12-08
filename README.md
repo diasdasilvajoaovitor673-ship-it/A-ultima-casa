@@ -21,3 +21,6 @@ e nos arquivos tem um comentario no topo dizendo o q veio de la.
 - menu de pausa com ESC (congela o jogo com timescale) — `src/ui/pausa.ts, src/scenes/jogo.ts`
 - ideia dos grupos de colisao — `src/grupos.ts`
 - deploy automatico no github pages — `vite.config.ts, .github/workflows/deploy.yml`
+- movimento com WASD, tiro em 8 direcoes e o pisca qnd leva dano — `src/actors/jogador.ts`
+- a bala do refract virou a estaca — `src/actors/estaca.ts`
+- cortina preta na entrada da cena — `src/efeitos.ts`
