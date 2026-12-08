@@ -4,7 +4,8 @@ import { ALTURA, DIA_MS, LARGURA, NOITE_MS, TOTAL_NOITES } from "../config";
 import { Estado } from "../estado";
 import { montarMapa, dentroDaCasa } from "../mapa";
 import { Jogador } from "../actors/jogador";
-import { Janela } from "../actors/janela";
+import { Janela, MAX_TABUAS } from "../actors/janela";
+import { Item, TipoItem } from "../actors/item";
 import { Hud } from "../ui/hud";
 import { Escuridao } from "../ui/escuridao";
 import { MenuPausa } from "../ui/pausa";
@@ -51,6 +52,7 @@ export class Jogo extends Scene {
     this.janelas = montarMapa(this);
 
     this.jogador = new Jogador(vec(160, 96)); // comeca dentro de casa
+    this.jogador.aoInteragir = () => this.interagir();
     this.jogador.aoMorrer = () => this.engine.goToScene("gameover");
     this.add(this.jogador);
 
@@ -63,6 +65,7 @@ export class Jogo extends Scene {
     this.tempoRestante = DIA_MS;
     this.avisouPorDoSol = false;
 
+    this.espalharItens();
     this.aviso(`DIA ${Estado.noite}`, Color.fromHex("#ffd76a"));
     cortina(this, LARGURA, ALTURA);
   }
@@ -73,6 +76,7 @@ export class Jogo extends Scene {
     this.passarTempo(elapsed);
     this.escuridao.luz = this.jogador.pos;
     this.hud.relogio = this.textoRelogio();
+    this.hud.dica = this.dica();
 
     // N pula o resto do dia (bom pra testar e apresentar)
     if (engine.input.keyboard.wasPressed(Keys.N) && this.fase === "dia") this.tempoRestante = 0;
@@ -117,6 +121,8 @@ export class Jogo extends Scene {
     this.avisouPorDoSol = false;
     this.escuridao.alvo = 0;
 
+    // sol nasceu: o alho seca
+    for (const j of this.janelas) j.tirarAlho();
 
     if (Estado.noite >= TOTAL_NOITES) {
       this.engine.goToScene("menu"); // depois vai ter a tela de vitoria
@@ -125,6 +131,50 @@ export class Jogo extends Scene {
     Estado.noite++;
     Estado.hp = Math.min(Estado.hpMax, Estado.hp + 1); // descansou, recupera 1 de vida
     this.aviso(`AMANHECEU - DIA ${Estado.noite}`, Color.fromHex("#ffd76a"));
+    this.espalharItens();
+  }
+
+  // ---------- coisas do dia ----------
+
+  espalharItens() {
+    const tipos: TipoItem[] = ["madeira", "madeira", "madeira", "estacas", "estacas", "alho"];
+    for (const tipo of tipos) this.add(new Item(this.lugarNoQuintal(), tipo));
+  }
+
+  // sorteia um lugar no quintal longe da casa
+  lugarNoQuintal() {
+    while (true) {
+      const x = 14 + Math.random() * (LARGURA - 28);
+      const y = 22 + Math.random() * (ALTURA - 44);
+      const pertoDaCasa = x > 96 && x < 224 && y > 42 && y < 138;
+      if (!pertoDaCasa) return vec(x, y);
+    }
+  }
+
+  janelaPerto() {
+    return this.janelas.find((j) => j.pos.distance(this.jogador.pos) < 22);
+  }
+
+  // tecla E: prega tabua, se ja tiver cheia pendura alho
+  interagir() {
+    const j = this.janelaPerto();
+    if (!j) return;
+    if (j.tabuas < MAX_TABUAS && Estado.tabuas > 0) {
+      j.consertar();
+      Estado.tabuas--;
+      textoFlutuante(this, j.pos.add(vec(0, -8)), "PREGOU!", Color.fromHex("#a8743f"));
+    } else if (Estado.alho > 0 && j.pendurarAlho()) {
+      Estado.alho--;
+      textoFlutuante(this, j.pos.add(vec(0, -8)), "ALHO!", Color.fromHex("#f1ead2"));
+    }
+  }
+
+  dica() {
+    const j = this.janelaPerto();
+    if (!j) return "";
+    if (j.tabuas < MAX_TABUAS) return Estado.tabuas > 0 ? "E - PREGAR TABUA" : "SEM TABUAS";
+    if (!j.alho && Estado.alho > 0) return "E - PENDURAR ALHO";
+    return "";
   }
 
   // ---------- avisos e pausa ----------
