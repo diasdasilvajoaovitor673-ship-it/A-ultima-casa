@@ -5,6 +5,12 @@ Feito com Excalibur.js, TypeScript e Vite.
 
 *Fames noctis* = fome da noite, em latim.
 
+## Jogar
+
+- **Site do jogo:** https://diasdasilvajoaovitor673-ship-it.github.io/A-ultima-casa/
+- **Jogar direto:** https://diasdasilvajoaovitor673-ship-it.github.io/A-ultima-casa/jogar.html
+- **Cronograma (Gantt):** https://github.com/users/diasdasilvajoaovitor673-ship-it/projects/2
+
 Você é o Robert Neville, o ultimo homem vivo. De dia junta madeira, estacas e alho e prega
 tabua nas janelas. De noite os vampiros vem. Aguenta 3 noites.
 
